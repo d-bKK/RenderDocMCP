@@ -1,0 +1,50 @@
+[project]
+name = "renderdoc-mcp"
+version = "0.0.2"
+description = "MCP (Model Context Protocol) server that exposes RenderDoc capture analysis to AI clients."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"  # 必须严格 3.11，因为 renderdoc.pyd 绑死 Python 3.11 ABI
+license = { text = "MIT" }
+authors = [{ name = "RenderDocMCP Authors" }]
+
+dependencies = [
+    "mcp>=1.0.0",            # 官方 Model Context Protocol Python SDK
+    "pydantic>=2.6",         # MCP SDK 已依赖，这里显式锁住做 schema
+    "python-dotenv>=1.0",    # 从 .env 读取本地路径配置（可选 fallback）
+    "uiautomation>=2.0.29",  # GUI 状态读取（gui_state.py）
+    "comtypes>=1.4.16",      # uiautomation 的底层依赖，显式锁版本
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.5",
+]
+
+[project.scripts]
+# 入口点：装好后命令行直接 `renderdoc-mcp` 即可启动 server
+renderdoc-mcp = "renderdoc_mcp.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/renderdoc_mcp"]
+
+# 把 _vendor/ 下的 .dll / .pyd 当作"包数据"打进 wheel。
+# 默认 hatchling 会跳过非源码扩展名，必须显式声明。
+[tool.hatch.build.targets.wheel.force-include]
+"src/renderdoc_mcp/_vendor/renderdoc.pyd"      = "renderdoc_mcp/_vendor/renderdoc.pyd"
+"src/renderdoc_mcp/_vendor/renderdoc.dll"      = "renderdoc_mcp/_vendor/renderdoc.dll"
+"src/renderdoc_mcp/_vendor/dbghelp.dll"        = "renderdoc_mcp/_vendor/dbghelp.dll"
+"src/renderdoc_mcp/_vendor/d3dcompiler_47.dll" = "renderdoc_mcp/_vendor/d3dcompiler_47.dll"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

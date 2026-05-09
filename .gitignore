@@ -1,0 +1,48 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- vendored RenderDoc 二进制（必须入库；上面 *.py[cod] 会误杀 .pyd） ---
+!src/renderdoc_mcp/_vendor/
+!src/renderdoc_mcp/_vendor/*.pyd
+!src/renderdoc_mcp/_vendor/*.dll
+
+# --- venv ---
+.venv/
+venv/
+env/
+
+# --- 本地配置（含 RenderDoc 安装路径，每个人不同，不入库） ---
+.env
+config.local.toml
+
+# --- 测试样本（.rdc 文件可能很大，不入库；如需共享走 LFS 或外部存储） ---
+tests/samples/*.rdc
+tests/samples/*.rdc.tmp
+
+# --- RenderDoc 自编译产物（如果以后 clone 在子目录） ---
+renderdoc-source/
+renderdoc-portable/
+
+# --- 编辑器/IDE ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+
+# --- 日志/临时输出 ---
+*.log
+out/
+tmp/
